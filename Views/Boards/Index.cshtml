@@ -1,0 +1,63 @@
+@model IEnumerable<Board>
+@{
+    ViewData["Title"] = "Дошки проєктів";
+}
+
+<section class="page-head">
+    <div>
+        <p class="eyebrow">Командна робота над завданнями</p>
+        <h1>Дошки проєктів</h1>
+        <p class="muted">Створюйте дошки, ведіть завдання у трьох колонках та контролюйте прогрес.</p>
+    </div>
+</section>
+
+<section class="grid two">
+    <div class="panel">
+        <h2>Нова дошка</h2>
+        <form asp-action="Create" method="post" class="form-stack">
+            @Html.AntiForgeryToken()
+            <label>
+                Назва
+                <input name="Name" maxlength="80" required placeholder="Наприклад: CRM-модуль" />
+            </label>
+            <label>
+                Опис
+                <textarea name="Description" maxlength="500" rows="4" placeholder="Коротко опишіть мету дошки"></textarea>
+            </label>
+            <button class="btn primary" type="submit">Створити дошку</button>
+        </form>
+    </div>
+
+    <div class="panel">
+        <h2>Що реалізовано</h2>
+        <ul class="check-list">
+            <li>CRUD дошок, завдань і виконавців</li>
+            <li>Колонки To Do / In Progress / Done</li>
+            <li>Фільтри, коментарі, статистика</li>
+            <li>Drag&amp;drop та історія зміни статусів</li>
+        </ul>
+    </div>
+</section>
+
+<section class="cards-list">
+    @foreach (var board in Model)
+    {
+        var done = board.Tasks.Count(x => x.Status == KanbanTaskStatus.Done);
+        var total = board.Tasks.Count;
+        <article class="board-card">
+            <div>
+                <h3>@board.Name</h3>
+                <p>@(string.IsNullOrWhiteSpace(board.Description) ? "Без опису" : board.Description)</p>
+                <span class="muted">Завдань: @total · Виконано: @done</span>
+            </div>
+            <div class="card-actions">
+                <a class="btn primary" asp-action="Details" asp-route-id="@board.Id">Відкрити</a>
+                <a class="btn" asp-action="Edit" asp-route-id="@board.Id">Редагувати</a>
+                <form asp-action="Delete" asp-route-id="@board.Id" method="post" onsubmit="return confirm('Видалити дошку разом із завданнями?');">
+                    @Html.AntiForgeryToken()
+                    <button class="btn danger" type="submit">Видалити</button>
+                </form>
+            </div>
+        </article>
+    }
+</section>

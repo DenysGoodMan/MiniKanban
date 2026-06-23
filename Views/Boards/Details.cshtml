@@ -1,0 +1,176 @@
+@model BoardDetailsViewModel
+@{
+    ViewData["Title"] = Model.Board.Name;
+    var statuses = new[] { KanbanTaskStatus.ToDo, KanbanTaskStatus.InProgress, KanbanTaskStatus.Done };
+    var today = DateTime.UtcNow.Date;
+}
+
+<section class="page-head split">
+    <div>
+        <p class="eyebrow">Дошка проєкту</p>
+        <h1>@Model.Board.Name</h1>
+        <p class="muted">@(string.IsNullOrWhiteSpace(Model.Board.Description) ? "Без опису" : Model.Board.Description)</p>
+    </div>
+    <div class="inline-actions">
+        <a class="btn" asp-action="Index">Усі дошки</a>
+        <a class="btn" asp-action="Edit" asp-route-id="@Model.Board.Id">Редагувати дошку</a>
+    </div>
+</section>
+
+<section class="stats-grid">
+    <div class="stat"><strong>@Model.Statistics.ToDoCount</strong><span>To Do</span></div>
+    <div class="stat"><strong>@Model.Statistics.InProgressCount</strong><span>In Progress</span></div>
+    <div class="stat"><strong>@Model.Statistics.DoneCount</strong><span>Done</span></div>
+    <div class="stat"><strong>@Model.Statistics.CompletedLastWeek</strong><span>Виконано за 7 днів</span></div>
+</section>
+
+<section class="panel">
+    <h2>Фільтри</h2>
+    <form asp-action="Details" asp-route-id="@Model.Board.Id" method="get" class="filters">
+        <label>
+            Виконавець
+            <select name="assigneeId">
+                <option value="">Усі</option>
+                @foreach (var user in Model.Users)
+                {
+                    <option value="@user.Id" selected="@(Model.SelectedAssigneeId == user.Id)">@user.Name</option>
+                }
+            </select>
+        </label>
+        <label>
+            Пріоритет
+            <select name="priority">
+                <option value="">Усі</option>
+                @foreach (var item in Enum.GetValues<TaskPriority>())
+                {
+                    <option value="@item" selected="@(Model.SelectedPriority == item)">@item.ToDisplayName()</option>
+                }
+            </select>
+        </label>
+        <button class="btn primary" type="submit">Застосувати</button>
+        <a class="btn" asp-action="Details" asp-route-id="@Model.Board.Id">Скинути</a>
+    </form>
+</section>
+
+<section class="panel">
+    <h2>Нове завдання</h2>
+    <form asp-controller="Tasks" asp-action="Create" method="post" class="task-create-grid">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="boardId" value="@Model.Board.Id" />
+        <label>
+            Назва
+            <input name="title" required maxlength="120" placeholder="Що потрібно зробити?" />
+        </label>
+        <label>
+            Пріоритет
+            <select name="priority">
+                @foreach (var item in Enum.GetValues<TaskPriority>())
+                {
+                    <option value="@item" selected="@(item == TaskPriority.Medium)">@item.ToDisplayName()</option>
+                }
+            </select>
+        </label>
+        <label>
+            Дедлайн
+            <input name="deadline" type="date" />
+        </label>
+        <label>
+            Виконавець
+            <select name="assigneeId">
+                <option value="">Не призначено</option>
+                @foreach (var user in Model.Users)
+                {
+                    <option value="@user.Id">@user.Name</option>
+                }
+            </select>
+        </label>
+        <label class="wide">
+            Опис
+            <textarea name="description" maxlength="1200" rows="3" placeholder="Деталі завдання"></textarea>
+        </label>
+        <button class="btn primary" type="submit">Додати завдання</button>
+    </form>
+</section>
+
+<section class="kanban-board" aria-label="Kanban board">
+    @foreach (var status in statuses)
+    {
+        var tasks = Model.Tasks.Where(x => x.Status == status).ToList();
+        <div class="kanban-column" data-status="@status">
+            <div class="column-head">
+                <h2>@status.ToDisplayName()</h2>
+                <span>@tasks.Count</span>
+            </div>
+            <div class="drop-zone">
+                @foreach (var task in tasks)
+                {
+                    var overdue = task.Deadline.HasValue && task.Deadline.Value.Date < today && task.Status != KanbanTaskStatus.Done;
+                    <article class="task-card @(overdue ? "overdue" : string.Empty)" draggable="true" data-task-id="@task.Id">
+                        <div class="task-card-head">
+                            <h3>@task.Title</h3>
+                            <span class="badge @task.Priority.ToCssClass()">@task.Priority.ToDisplayName()</span>
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(task.Description))
+                        {
+                            <p>@task.Description</p>
+                        }
+                        <div class="task-meta">
+                            <span>👤 @(task.Assignee?.Name ?? "Не призначено")</span>
+                            <span>📅 @(task.Deadline?.ToString("dd.MM.yyyy") ?? "Без дедлайну")</span>
+                            @if (task.DoneAt is not null)
+                            {
+                                <span>✅ @task.DoneAt.Value.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</span>
+                            }
+                        </div>
+                        @if (overdue)
+                        {
+                            <div class="overdue-label">Протерміновано</div>
+                        }
+
+                        <div class="status-actions">
+                            @foreach (var target in statuses.Where(x => x != task.Status))
+                            {
+                                <form asp-controller="Tasks" asp-action="ChangeStatus" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@task.Id" />
+                                    <input type="hidden" name="status" value="@target" />
+                                    <button class="btn small" type="submit">→ @target.ToDisplayName()</button>
+                                </form>
+                            }
+                        </div>
+
+                        <div class="card-actions compact">
+                            <a class="btn small" asp-controller="Tasks" asp-action="Edit" asp-route-id="@task.Id">Редагувати</a>
+                            <form asp-controller="Tasks" asp-action="Delete" method="post" onsubmit="return confirm('Видалити завдання?');">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@task.Id" />
+                                <button class="btn small danger" type="submit">Видалити</button>
+                            </form>
+                        </div>
+
+                        <details class="comments">
+                            <summary>Коментарі (@task.Comments.Count)</summary>
+                            <div class="comments-list">
+                                @foreach (var comment in task.Comments.OrderByDescending(x => x.CreatedAt))
+                                {
+                                    <div class="comment">
+                                        <strong>@comment.AuthorName</strong>
+                                        <span>@comment.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</span>
+                                        <p>@comment.Text</p>
+                                    </div>
+                                }
+                            </div>
+                            <form asp-controller="Tasks" asp-action="AddComment" method="post" class="comment-form">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="taskItemId" value="@task.Id" />
+                                <input name="authorName" maxlength="80" required placeholder="Автор" />
+                                <textarea name="text" maxlength="800" required rows="2" placeholder="Коментар"></textarea>
+                                <button class="btn small primary" type="submit">Додати</button>
+                            </form>
+                        </details>
+                    </article>
+                }
+            </div>
+        </div>
+    }
+</section>

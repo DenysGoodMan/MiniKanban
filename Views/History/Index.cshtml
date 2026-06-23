@@ -1,0 +1,38 @@
+@model IEnumerable<TaskStatusHistory>
+@{
+    ViewData["Title"] = "Історія статусів";
+}
+
+<section class="page-head">
+    <div>
+        <p class="eyebrow">Бонусне завдання</p>
+        <h1>Історія зміни статусів</h1>
+        <p class="muted">Окрема таблиця-журнал фіксує перехід завдань між колонками.</p>
+    </div>
+</section>
+
+<section class="panel">
+    <table class="table">
+        <thead>
+        <tr>
+            <th>Дата</th>
+            <th>Дошка</th>
+            <th>Завдання</th>
+            <th>Було</th>
+            <th>Стало</th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.ChangedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                <td>@(item.TaskItem?.Board?.Name ?? "—")</td>
+                <td>@(item.TaskItem?.Title ?? "—")</td>
+                <td>@item.OldStatus.ToDisplayName()</td>
+                <td>@item.NewStatus.ToDisplayName()</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</section>

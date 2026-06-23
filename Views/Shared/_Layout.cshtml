@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>@ViewData["Title"] — MiniKanban</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a class="brand" asp-controller="Boards" asp-action="Index" aria-label="MiniKanban головна">
+                <span class="brand-mark">MK</span>
+                <span>
+                    <strong>MiniKanban</strong>
+                    <small>ASP.NET Core + SQLite</small>
+                </span>
+            </a>
+
+            <nav class="nav" aria-label="Основна навігація">
+                <a asp-controller="Boards" asp-action="Index">Дошки</a>
+                <a asp-controller="Users" asp-action="Index">Виконавці</a>
+                <a asp-controller="History" asp-action="Index">Історія</a>
+            </nav>
+
+            <div class="header-actions">
+                <button class="icon-btn" id="notificationToggle" type="button" title="Увімкнути системні сповіщення">
+                    <span aria-hidden="true">🔔</span>
+                    <span class="btn-text">Сповіщення</span>
+                </button>
+                <button class="theme-toggle" id="themeToggle" type="button" aria-label="Перемкнути тему">
+                    <span class="theme-icon" aria-hidden="true">🌙</span>
+                    <span class="btn-text">Тема</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        @if (TempData["Success"] is not null)
+        {
+            <div class="alert success app-notification" data-toast-type="success" data-toast-message="@TempData["Success"]">@TempData["Success"]</div>
+        }
+        @if (TempData["Error"] is not null)
+        {
+            <div class="alert error app-notification" data-toast-type="error" data-toast-message="@TempData["Error"]">@TempData["Error"]</div>
+        }
+
+        @RenderBody()
+    </main>
+
+    <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <footer class="footer">
+        <span>ASP.NET Core MVC + EF Core + SQLite · Mini-Kanban</span>
+    </footer>
+
+    <script src="~/js/kanban.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

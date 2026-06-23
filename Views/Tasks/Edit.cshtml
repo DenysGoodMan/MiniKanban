@@ -1,0 +1,69 @@
+@model TaskEditViewModel
+@{
+    ViewData["Title"] = "Редагування завдання";
+    var users = ViewBag.Users as List<AppUser> ?? new List<AppUser>();
+}
+
+<section class="panel narrow">
+    <h1>Редагування завдання</h1>
+    <form asp-action="Edit" method="post" class="form-stack">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="BoardId" />
+
+        <label>
+            Назва
+            <input asp-for="Title" required maxlength="120" />
+            <span asp-validation-for="Title" class="validation"></span>
+        </label>
+
+        <label>
+            Опис
+            <textarea asp-for="Description" maxlength="1200" rows="5"></textarea>
+            <span asp-validation-for="Description" class="validation"></span>
+        </label>
+
+        <div class="grid two compact-grid">
+            <label>
+                Статус
+                <select asp-for="Status">
+                    @foreach (var item in Enum.GetValues<KanbanTaskStatus>())
+                    {
+                        <option value="@item">@item.ToDisplayName()</option>
+                    }
+                </select>
+            </label>
+            <label>
+                Пріоритет
+                <select asp-for="Priority">
+                    @foreach (var item in Enum.GetValues<TaskPriority>())
+                    {
+                        <option value="@item">@item.ToDisplayName()</option>
+                    }
+                </select>
+            </label>
+        </div>
+
+        <div class="grid two compact-grid">
+            <label>
+                Дедлайн
+                <input asp-for="Deadline" type="date" />
+            </label>
+            <label>
+                Виконавець
+                <select asp-for="AssigneeId">
+                    <option value="">Не призначено</option>
+                    @foreach (var user in users)
+                    {
+                        <option value="@user.Id">@user.Name</option>
+                    }
+                </select>
+            </label>
+        </div>
+
+        <div class="inline-actions">
+            <button class="btn primary" type="submit">Зберегти</button>
+            <a class="btn" asp-controller="Boards" asp-action="Details" asp-route-id="@Model.BoardId">Назад до дошки</a>
+        </div>
+    </form>
+</section>

@@ -1,0 +1,25 @@
+@model AppUser
+@{
+    ViewData["Title"] = "Новий виконавець";
+}
+
+<section class="panel narrow">
+    <h1>Новий виконавець</h1>
+    <form asp-action="Create" method="post" class="form-stack">
+        @Html.AntiForgeryToken()
+        <label>
+            Ім'я
+            <input asp-for="Name" required maxlength="80" />
+            <span asp-validation-for="Name" class="validation"></span>
+        </label>
+        <label>
+            Email
+            <input asp-for="Email" required maxlength="120" type="email" />
+            <span asp-validation-for="Email" class="validation"></span>
+        </label>
+        <div class="inline-actions">
+            <button class="btn primary" type="submit">Додати</button>
+            <a class="btn" asp-action="Index">Назад</a>
+        </div>
+    </form>
+</section>

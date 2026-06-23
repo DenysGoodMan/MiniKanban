@@ -1,0 +1,26 @@
+@model Board
+@{
+    ViewData["Title"] = "Редагування дошки";
+}
+
+<section class="panel narrow">
+    <h1>Редагування дошки</h1>
+    <form asp-action="Edit" method="post" class="form-stack">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <label>
+            Назва
+            <input asp-for="Name" required maxlength="80" />
+            <span asp-validation-for="Name" class="validation"></span>
+        </label>
+        <label>
+            Опис
+            <textarea asp-for="Description" maxlength="500" rows="5"></textarea>
+            <span asp-validation-for="Description" class="validation"></span>
+        </label>
+        <div class="inline-actions">
+            <button class="btn primary" type="submit">Зберегти</button>
+            <a class="btn" asp-action="Index">Назад</a>
+        </div>
+    </form>
+</section>

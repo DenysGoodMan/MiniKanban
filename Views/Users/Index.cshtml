@@ -1,0 +1,41 @@
+@model IEnumerable<AppUser>
+@{
+    ViewData["Title"] = "Виконавці";
+}
+
+<section class="page-head split">
+    <div>
+        <p class="eyebrow">Довідник користувачів</p>
+        <h1>Виконавці</h1>
+        <p class="muted">Користувачів можна призначати відповідальними за завдання.</p>
+    </div>
+    <a class="btn primary" asp-action="Create">Додати виконавця</a>
+</section>
+
+<section class="panel">
+    <table class="table">
+        <thead>
+        <tr>
+            <th>Ім'я</th>
+            <th>Email</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var user in Model)
+        {
+            <tr>
+                <td>@user.Name</td>
+                <td>@user.Email</td>
+                <td class="table-actions">
+                    <a class="btn small" asp-action="Edit" asp-route-id="@user.Id">Редагувати</a>
+                    <form asp-action="Delete" asp-route-id="@user.Id" method="post" onsubmit="return confirm('Видалити виконавця?');">
+                        @Html.AntiForgeryToken()
+                        <button class="btn small danger" type="submit">Видалити</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</section>
